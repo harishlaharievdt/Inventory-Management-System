@@ -1,0 +1,99 @@
+services:
+  - type: web
+    name: inventory-management-api
+    runtime: node
+    rootDir: backend
+    plan: starter
+    buildCommand: npm ci && npm run build
+    startCommand: npm run migrate && npm run start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 4000
+      - key: LOG_LEVEL
+        value: info
+      - key: CORS_ORIGIN
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_SSL
+        value: "true"
+      - key: DATABASE_SSL_REJECT_UNAUTHORIZED
+        value: "false"
+      - key: JWT_SECRET
+        sync: false
+      - key: JWT_EXPIRES_IN
+        value: 1d
+      - key: LOGIN_RATE_LIMIT_WINDOW_MS
+        value: 900000
+      - key: LOGIN_RATE_LIMIT_MAX
+        value: 10
+      - key: KAFKA_BROKERS
+        sync: false
+      - key: KAFKA_CLIENT_ID
+        value: inventory-management-api
+      - key: KAFKA_GROUP_ID
+        value: inventory-fifo-consumer-group
+      - key: KAFKA_TOPIC_EVENTS
+        value: inventory-events
+      - key: KAFKA_TOPIC_DLQ
+        value: inventory-events-dlq
+      - key: KAFKA_CONSUMER_ENABLED
+        value: "false"
+      - key: KAFKA_SSL
+        value: "true"
+      - key: KAFKA_SASL_ENABLED
+        value: "true"
+      - key: KAFKA_SASL_MECHANISM
+        value: scram-sha-256
+      - key: KAFKA_SASL_USERNAME
+        sync: false
+      - key: KAFKA_SASL_PASSWORD
+        sync: false
+
+  - type: worker
+    name: inventory-kafka-worker
+    runtime: node
+    rootDir: backend
+    plan: starter
+    buildCommand: npm ci && npm run build
+    startCommand: npm run worker
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: LOG_LEVEL
+        value: info
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_SSL
+        value: "true"
+      - key: DATABASE_SSL_REJECT_UNAUTHORIZED
+        value: "false"
+      - key: JWT_SECRET
+        sync: false
+      - key: KAFKA_BROKERS
+        sync: false
+      - key: KAFKA_CLIENT_ID
+        value: inventory-management-worker
+      - key: KAFKA_GROUP_ID
+        value: inventory-fifo-consumer-group
+      - key: KAFKA_TOPIC_EVENTS
+        value: inventory-events
+      - key: KAFKA_TOPIC_DLQ
+        value: inventory-events-dlq
+      - key: KAFKA_TOPIC_PARTITIONS
+        value: 3
+      - key: KAFKA_REPLICATION_FACTOR
+        value: 3
+      - key: KAFKA_SSL
+        value: "true"
+      - key: KAFKA_SASL_ENABLED
+        value: "true"
+      - key: KAFKA_SASL_MECHANISM
+        value: scram-sha-256
+      - key: KAFKA_SASL_USERNAME
+        sync: false
+      - key: KAFKA_SASL_PASSWORD
+        sync: false
